@@ -1,0 +1,57 @@
+===================================================
+ABFGRH Project Execution & Running Guide (Windows)
+===================================================
+
+Follow the steps below to compile, run, and plot the benchmarks for this SSSP solver project.
+
+Step 1: Build the Project
+-------------------------
+Compile all C++ executables (Cli, tests, benchmark runner, and statistical experiment runner) by executing:
+
+    .\build.bat
+
+This configures CMake and uses the MSVC compiler to output release binaries in the "build\bin\Release\" directory.
+
+
+Step 2: Run the Benchmarking Suites
+-----------------------------------
+
+1. Run the Main Solver Comparison:
+   Runs Dijkstra, Bellman-Ford, SPFA, and Adaptive Bellman-Ford solvers over the 2,100 graphs.
+   Saves raw metrics to "benchmark_results.csv":
+
+    .\build\bin\Release\abfgrh_benchmark_runner.exe
+
+2. Run the Statistical Trial Experiments (N = 30 Runs):
+   Executes 30 independent runs per core graph profile.
+   Computes Mean, Median, Variance, StdDev, and 95% Confidence Intervals.
+   Saves statistical summaries to "statistical_results.csv":
+
+    .\build\bin\Release\abfgrh_statistical_experiment.exe
+
+
+Step 3: Generate Visual Charts (Python)
+---------------------------------------
+After executing the benchmarks in Step 2, run these Python scripts to generate all publication-quality plots:
+
+1. Generate Scalability, Memory, Speedup, and Correlation plots:
+
+    python scripts/analyze_results.py --output-dir .
+
+2. Generate the 95% Confidence Interval error-bar plot:
+
+    python scripts/plot_statistical_results.py --output-dir .
+
+
+Step 4: Run Tests and CLI App
+-----------------------------
+
+1. Run Correctness Unit Tests:
+   Verifies that all solvers function correctly on positive, negative, and cycle graphs:
+
+    .\build\bin\Release\abfgrh_tests.exe
+
+2. Run the Command-Line CLI Tool:
+   Runs the interactive CLI command-line application:
+
+    .\build\bin\Release\abfgrh_cli.exe

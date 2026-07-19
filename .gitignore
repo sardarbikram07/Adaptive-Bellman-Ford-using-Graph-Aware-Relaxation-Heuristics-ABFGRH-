@@ -1,0 +1,24 @@
+# CMake build outputs
+/build/
+/bin/
+/lib/
+
+# Local developer directories
+.vs/
+out/
+CMakeSettings.json
+*.user
+*.suo
+
+# Temporary benchmark and trial CSV exports
+/benchmark_results.csv
+/statistical_results.csv
+
+# Temporary test graphs
+temp_*.txt
+
+# Logs and temporary reports
+*.log
+/benchmark_results.json
+/benchmark_log.txt
+CMakeUserPresets.json

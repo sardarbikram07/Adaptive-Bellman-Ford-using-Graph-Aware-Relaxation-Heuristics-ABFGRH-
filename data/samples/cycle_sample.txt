@@ -1,0 +1,7 @@
+# Negative Cycle Sample Graph (SNAP Format)
+# Nodes: 4 Edges: 4
+# Source Target Weight
+0 1 1.0
+1 2 -1.0
+2 3 -2.0
+3 1 -1.0

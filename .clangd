@@ -1,0 +1,8 @@
+CompileFlags:
+  Add: [
+    "-std=c++17",
+    "-Iinclude",
+    "-Ibuild/_deps/googlebenchmark-src/include",
+    "-Ibuild/_deps/googletest-src/googletest/include",
+    "-Ibuild/_deps/googletest-src/googlemock/include"
+  ]
