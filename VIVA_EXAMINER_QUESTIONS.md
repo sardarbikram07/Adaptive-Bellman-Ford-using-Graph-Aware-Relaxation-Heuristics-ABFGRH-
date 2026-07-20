@@ -25,7 +25,7 @@ This guide compiles high-probability examiner questions, technical defense argum
 ### Q4: SPFA has an average time complexity of $O(E)$, but its worst-case is $O(VE)$. Under what conditions does SPFA degenerate, and how does ABF mitigate this?
 * **Answer:**  
   SPFA degenerates on high-density graphs with negative edge weights and cycle structures. Nodes inside a negative cycle are pushed and popped repeatedly, causing exponential queue growth.
-  ABF mitigates this through **SAICD**. By tracking update counts and verifying cycle closures using Brent's cycle-finding backtracking algorithm, ABF detects negative cycles within microseconds of their closure and aborts immediately, avoiding SPFA's endless loops.
+  ABF mitigates this through **SAICD**. By tracking update counts and verifying cycle closures using Floyd's Tortoise and Hare cycle-finding backtracking algorithm along parent pointers, ABF detects negative cycles within microseconds of their closure and aborts immediately, avoiding SPFA's endless loops.
 
 ---
 
@@ -46,7 +46,7 @@ This guide compiles high-probability examiner questions, technical defense argum
 
 ### Q7: How did you track peak memory allocations thread-safely in the benchmark engine?
 * **Answer:**  
-  We overrode global `operator new` and `operator delete` operators. To prevent tracking allocations from the main GUI thread, we utilized a `thread_local bool g_track_allocations = false;` flag. When the benchmark engine spawns a solver on the worker thread, it sets this flag to `true`, accumulating bytes allocated in a thread-local counter and updating the peak memory tracker.
+  We utilized OS-level process working set profiling via `GetProcessMemoryInfo` (Windows `PSAPI`) and `getrusage` (POSIX). By capturing process memory snapshots before and after solver execution runs across trials, we track dynamic heap allocation deltas without introducing global `operator new` heap tracking overhead or DLL allocation instability.
 
 ---
 
@@ -56,9 +56,9 @@ This guide compiles high-probability examiner questions, technical defense argum
 * **Answer (Defense):**  
   No. The graph diameter is only used as a heuristic scaling factor to compute $k_u$. If the estimate is too large or too small, it only affects the efficiency of the local search bounds (making them search too deep or too shallow). The algorithm still converges to the correct shortest paths because the global queue handles any deferred relaxations.
 
-### Q9: Why did you choose Brent's cycle-finding algorithm over Floyd's Tortoise and Hare?
+### Q9: Why did you choose Floyd's Tortoise and Hare cycle-finding algorithm for SAICD?
 * **Answer (Defense):**  
-  Brent's algorithm is faster because it uses a power-of-two window search instead of incrementing step-by-step. It performs fewer pointer dereferences and detects loops in fewer backtracking steps.
+  Floyd's algorithm provides $O(1)$ auxiliary memory cycle verification by traversing the parent tree using two pointers (`slow` advancing 1 step and `fast` advancing 2 steps). Since parent pointers form a deterministic tree directed toward the source, any cycle closure guarantees pointer intersection within $O(C)$ steps, where $C$ is the cycle length.
 
 ### Q10: How do you verify that your benchmark runtimes are not affected by GUI thread latency?
 * **Answer (Defense):**  

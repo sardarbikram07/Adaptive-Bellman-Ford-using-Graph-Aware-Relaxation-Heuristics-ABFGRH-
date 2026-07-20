@@ -95,8 +95,49 @@ std::vector<Edge> Graph::get_outgoing_edges(NodeId u) const {
     return edges;
 }
 
+#include <queue>
+
 double Graph::estimate_diameter() const {
-    return 10.0;
+    if (num_nodes_ <= 1) return 1.0;
+
+    auto bfs_furthest = [this](NodeId start_node, size_t& max_dist) -> NodeId {
+        std::vector<int> dist(num_nodes_, -1);
+        std::queue<NodeId> q;
+
+        dist[start_node] = 0;
+        q.push(start_node);
+
+        NodeId furthest = start_node;
+        max_dist = 0;
+
+        while (!q.empty()) {
+            NodeId curr = q.front();
+            q.pop();
+            int d = dist[curr];
+
+            if (static_cast<size_t>(d) > max_dist) {
+                max_dist = static_cast<size_t>(d);
+                furthest = curr;
+            }
+
+            size_t start_idx = row_ptr_[curr];
+            size_t end_idx = row_ptr_[curr + 1];
+            for (size_t i = start_idx; i < end_idx; ++i) {
+                NodeId nxt = col_idx_[i];
+                if (dist[nxt] == -1) {
+                    dist[nxt] = d + 1;
+                    q.push(nxt);
+                }
+            }
+        }
+        return furthest;
+    };
+
+    size_t d1 = 0, d2 = 0;
+    NodeId u = bfs_furthest(0, d1);
+    bfs_furthest(u, d2);
+
+    return (d2 > 0) ? static_cast<double>(d2) : 1.0;
 }
 
 } // namespace abfgrh

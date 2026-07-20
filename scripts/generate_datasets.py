@@ -21,15 +21,28 @@ def write_graph_csv(filepath, edges):
             writer.writerow([u, v, f"{w:.6f}"])
 
 def generate_random_graph(num_nodes, edge_prob, w_min, w_max, allow_negative=False, neg_prob=0.1):
-    """Generates a random graph (Erdos-Renyi style)"""
+    """Generates a random connected graph (Spanning Tree + Erdos-Renyi style extra edges)"""
     edges = []
+    edge_set = set()
+    
+    # 1. Random Spanning Tree to guarantee graph connectivity
+    for v in range(1, num_nodes):
+        u = random.randint(0, v - 1)
+        w = random.uniform(w_min, w_max)
+        if allow_negative and random.random() < neg_prob:
+            w = -abs(w)
+        edges.append((u, v, w))
+        edge_set.add((u, v))
+        
+    # 2. Add extra edges according to edge_prob
     for u in range(num_nodes):
         for v in range(num_nodes):
-            if u != v and random.random() < edge_prob:
+            if u != v and (u, v) not in edge_set and random.random() < edge_prob:
                 w = random.uniform(w_min, w_max)
                 if allow_negative and random.random() < neg_prob:
                     w = -abs(w)
                 edges.append((u, v, w))
+                edge_set.add((u, v))
     return edges
 
 def generate_scale_free_graph(num_nodes, m, w_min, w_max, allow_negative=False, neg_prob=0.1):

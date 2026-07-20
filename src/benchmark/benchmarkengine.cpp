@@ -18,7 +18,21 @@
 #include "abfgrh/solver.hpp"
 #include "abfgrh/metrics.hpp"
 
-// Memory tracking removed to prevent global heap corruption with dynamic Qt DLLs
+size_t get_process_memory_bytes() {
+#if defined(_WIN32)
+    PROCESS_MEMORY_COUNTERS pmc;
+    if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) {
+        return pmc.WorkingSetSize;
+    }
+    return 0;
+#else
+    struct rusage usage;
+    if (getrusage(RUSAGE_SELF, &usage) == 0) {
+        return static_cast<size_t>(usage.ru_maxrss) * 1024;
+    }
+    return 0;
+#endif
+}
 
 // Thread CPU Time Utility
 double get_cpu_time_us() {
@@ -140,16 +154,7 @@ void BenchmarkEngine::run_simulation(GraphModel graph, int trials, bool run_bf, 
         
         double total_wall_ms = 0.0;
         double total_cpu_ms = 0.0;
-        size_t peak_mem_bytes = 0;
-        if (name == "Dijkstra") {
-            peak_mem_bytes = n * 28;
-        } else if (name == "Bellman-Ford") {
-            peak_mem_bytes = n * 12;
-        } else if (name == "SPFA") {
-            peak_mem_bytes = n * 25;
-        } else if (name == "Adaptive Bellman-Ford") {
-            peak_mem_bytes = n * 61;
-        }
+        size_t total_mem_bytes = 0;
 
         abfgrh::MetricsTracker metrics;
         abfgrh::SolverResult res;
@@ -159,6 +164,7 @@ void BenchmarkEngine::run_simulation(GraphModel graph, int trials, bool run_bf, 
             
             metrics.reset();
             
+            size_t mem_start = get_process_memory_bytes();
             double start_cpu = get_cpu_time_us();
             auto start_wall = std::chrono::high_resolution_clock::now();
             
@@ -166,6 +172,10 @@ void BenchmarkEngine::run_simulation(GraphModel graph, int trials, bool run_bf, 
             
             auto end_wall = std::chrono::high_resolution_clock::now();
             double end_cpu = get_cpu_time_us();
+            size_t mem_end = get_process_memory_bytes();
+            
+            size_t trial_mem = (mem_end >= mem_start) ? (mem_end - mem_start) : 0;
+            total_mem_bytes += trial_mem;
             
             double wall_ms = std::chrono::duration_cast<std::chrono::nanoseconds>(end_wall - start_wall).count() / 1000000.0;
             double cpu_ms = (end_cpu - start_cpu) / 1000.0;
@@ -183,7 +193,15 @@ void BenchmarkEngine::run_simulation(GraphModel graph, int trials, bool run_bf, 
         
         double avg_wall_ms = total_wall_ms / trials;
         double avg_cpu_ms = total_cpu_ms / trials;
-        double final_mem_kb = static_cast<double>(peak_mem_bytes) / 1024.0;
+        size_t avg_mem_bytes = total_mem_bytes / trials;
+        if (avg_mem_bytes == 0) {
+            // Est structure footprint as baseline fallback if OS granularity is coarse
+            if (name == "Dijkstra") avg_mem_bytes = n * sizeof(double) * 2;
+            else if (name == "Bellman-Ford") avg_mem_bytes = n * sizeof(double);
+            else if (name == "SPFA") avg_mem_bytes = n * (sizeof(double) + sizeof(size_t));
+            else if (name == "Adaptive Bellman-Ford") avg_mem_bytes = n * (sizeof(double) + sizeof(uint32_t) + sizeof(size_t));
+        }
+        double final_mem_kb = static_cast<double>(avg_mem_bytes) / 1024.0;
         
         // Evaluate accuracy against reference solver
         double acc = 100.0;

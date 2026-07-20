@@ -48,7 +48,7 @@
 
 ## Panel 5: Subtree-Aware Cycle Detection (SAICD)
 * **Contents:**
-  * **Backtracking Search:** Performs Brent's cycle verification along parent pointers.
+  * **Backtracking Search:** Performs Floyd's Tortoise and Hare cycle verification along parent pointers.
   * **Power of Two Trigger:** Runs checks only when updates are power of two ($ updates = 16, 32, 64, \dots $) to minimize checking overhead on non-cyclic graphs.
   * **Pseudo-code snippet:**
     ```cpp

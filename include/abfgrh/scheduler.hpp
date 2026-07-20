@@ -10,7 +10,7 @@ class Graph; // Forward declaration
 
 enum class QueuePolicy {
     PRIORITY_HEAP,
-    PARALLEL_FIFO,
+    SEQUENTIAL_FIFO,
     RPS_PRIORITIZED_DEQUE
 };
 

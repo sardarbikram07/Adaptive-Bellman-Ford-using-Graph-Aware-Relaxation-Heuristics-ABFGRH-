@@ -30,7 +30,7 @@
 * **Slide Contents:**
   * **GAAS Scheduling:** Dynamically switches queue policies (Heap, FIFO, Deque) based on runtime queue density.
   * **Localized k-hop Bounded Search (DJP):** Restricts local multi-hop search depth to $k_u = \lfloor \frac{\alpha \cdot \text{diam}}{\text{deg}(u) + 1} \rfloor$ to enforce cache locality and prune search space.
-  * **Subtree-Aware Cycle Detection (SAICD):** Traverses parent pointers using Brent's cycle finder when update counts represent powers of two.
+  * **Subtree-Aware Cycle Detection (SAICD):** Traverses parent pointers using Floyd's Tortoise and Hare cycle finder when update counts represent powers of two or periodic intervals.
 * **[PRESENTER NOTES]:**
   > "To solve these issues, we introduce three core techniques: GAAS queue scheduling, localized multi-hop search bounded by out-degree, and SAICD. Localized search restricts Dijkstra-like searches to a depth $k_u$, capturing local updates without overloading the global queue. SAICD checks for loop closures on parent pointers only at power-of-two updates to minimize overhead."
 

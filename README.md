@@ -21,9 +21,9 @@ Below are mock previews of the Desktop Benchmarking GUI application, demonstrati
 Adaptive Bellman-Ford achieves **$800\text{x}$ to $3,300\text{x}$ speedups** over standard Bellman-Ford and SPFA on negative weight cycle topologies through three core graph-aware heuristics:
 
 1.  **Graph-Aware Adaptive Scheduler (GAAS)**:
-    Rather than relying on a static FIFO queue, the `AdaptiveQueue` dynamically toggles between a **Min-Heap**, **Parallel FIFO**, or **RPS-Prioritized Deque (with Large Label Last)** based on queue density, average vertex degrees, and relaxation potentials.
+    Rather than relying on a static FIFO queue, the `AdaptiveQueue` dynamically toggles between a **Min-Heap**, **Sequential FIFO**, or **RPS-Prioritized Deque (with Large Label Last)** based on queue density, average vertex degrees, and relaxation potentials.
 2.  **Subtree-Aware Cycle Detection (SAICD)**:
-    Identifies cycle closures on the shortest path tree using Brent's cycle-finding algorithm (slow/fast pointers) backtracking in $O(1)$ amortized steps. SAICD triggers only at power-of-two updates to prune cycle verification loops.
+    Identifies cycle closures on the shortest path tree using Floyd's Tortoise and Hare cycle-finding algorithm (slow/fast pointers) backtracking in $O(1)$ amortized steps. SAICD triggers at power-of-two and periodic updates to prune cycle verification loops.
 3.  **Localized $k$-hop Bounded Search**:
     Bypasses global queue push/pop indexing overhead by executing local Dijkstra-like sweeps within a depth bound $k_u$ using memory-contiguous flat vectors.
 

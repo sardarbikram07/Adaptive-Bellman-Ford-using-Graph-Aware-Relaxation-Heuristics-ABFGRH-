@@ -68,7 +68,7 @@ NodeId AdaptiveQueue::pop(QueuePolicy policy) {
                 break;
             }
         }
-    } else if (policy == QueuePolicy::PARALLEL_FIFO) {
+    } else if (policy == QueuePolicy::SEQUENTIAL_FIFO) {
         while (!deque_.empty()) {
             NodeId val = deque_.front();
             deque_.pop_front();
@@ -126,7 +126,7 @@ QueuePolicy select_policy(size_t q_count, double density, size_t total_nodes) {
         return QueuePolicy::PRIORITY_HEAP;
     }
     if (static_cast<double>(q_count) / total_nodes > 0.15 && density > 8.0) {
-        return QueuePolicy::PARALLEL_FIFO;
+        return QueuePolicy::SEQUENTIAL_FIFO;
     }
     return QueuePolicy::RPS_PRIORITIZED_DEQUE;
 }

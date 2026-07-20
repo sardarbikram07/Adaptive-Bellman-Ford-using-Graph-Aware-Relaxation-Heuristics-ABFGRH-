@@ -40,7 +40,7 @@ Rather than relying on a static FIFO queue (like SPFA) or a binary heap (like Di
     Where $\Delta d_u$ is the reduction in distance at node $u$ and $\text{deg}_u$ is its out-degree. Nodes with higher relaxation potentials are prioritized. If the popped node's distance exceeds the running average of active queue items, it is moved to the back (LLL heuristic).
 
 ### C. Subtree-Aware Cycle Detection (SAICD)
-To prevent the thrashes associated with counting iterations up to $V$ (standard SPFA), SAICD performs a fast back-track cycle check using Brent's cycle-finding algorithm:
+To prevent the thrashes associated with counting iterations up to $V$ (standard SPFA), SAICD performs a fast back-track cycle check using Floyd's Tortoise and Hare cycle-finding algorithm:
 *   A parent tree is maintained during relaxations (`result.parents`).
 *   When a node $target$ undergoes consecutive relaxations, if its relaxation count exceeds 8 and represents a power of two ($16, 32, 64, \dots$), a cycle backtracking search is triggered.
 *   By traversing the parent pointers using a slow/fast pointer check, SAICD detects cycle closures in $O(1)$ amortized backtrack steps, terminating immediately:

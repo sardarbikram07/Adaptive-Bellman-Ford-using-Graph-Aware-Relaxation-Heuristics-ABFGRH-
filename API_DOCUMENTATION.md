@@ -132,7 +132,7 @@ Defined in [scheduler.hpp](file:///d:/Desktop/DSAProject/include/abfgrh/schedule
 ### `enum class QueuePolicy`
 Specifies the scheduler queue popping strategy:
 *   `PRIORITY_HEAP`: Pops the vertex with the minimum distance.
-*   `PARALLEL_FIFO`: Standard FIFO popping.
+*   `SEQUENTIAL_FIFO`: Standard unprioritized sequential FIFO popping.
 *   `RPS_PRIORITIZED_DEQUE`: Pops from a double-ended queue prioritized by Relaxation Potential Score (RPS) and Large Label Last (LLL) heuristics.
 
 ### `class AdaptiveQueue`

@@ -304,7 +304,7 @@ void GraphModel::generate_grid(int rows, int cols, double neg_pct, unsigned int 
         }
     }
 
-    // Connect neighbors
+    // Connect neighbors (bi-directionally)
     for (int r = 0; r < rows; ++r) {
         for (int c = 0; c < cols; ++c) {
             int u = r * cols + c;
@@ -312,11 +312,13 @@ void GraphModel::generate_grid(int rows, int cols, double neg_pct, unsigned int 
             if (c + 1 < cols) {
                 int v = r * cols + (c + 1);
                 m_edges.push_back({u, v, make_weight(rng, neg_pct)});
+                m_edges.push_back({v, u, make_weight(rng, neg_pct)});
             }
             // Vertical neighbor
             if (r + 1 < rows) {
                 int v = (r + 1) * cols + c;
                 m_edges.push_back({u, v, make_weight(rng, neg_pct)});
+                m_edges.push_back({v, u, make_weight(rng, neg_pct)});
             }
         }
     }

@@ -271,7 +271,7 @@ SolverResult ABFGRHSolver::solve(const Graph& g, NodeId source, MetricsTracker& 
                         // Subtree-Aware Cycle Detection (SAICD)
                         update_counts[target]++;
                         uint32_t cnt = update_counts[target];
-                        if (cnt > 8 && (cnt & (cnt - 1)) == 0) {
+                        if ((cnt > 8 && (cnt & (cnt - 1)) == 0) || (cnt >= 16 && cnt % 16 == 0)) {
                             metrics.cycle_checks++;
                             if (is_cycle_present_saicd(result.parents, target)) {
                                 throw NegativeCycleException("Negative cycle detected by SAICD at node: " + std::to_string(target));
